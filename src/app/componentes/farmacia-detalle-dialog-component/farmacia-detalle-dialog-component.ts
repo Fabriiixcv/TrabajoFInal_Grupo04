@@ -1,33 +1,40 @@
 import { Component, inject, signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog';
-import { FarmaciaService } from '../../services/farmacia-service';
-import { AuthService } from '../../services/auth.service';
+import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { MatAnchor, MatButton, MatIconButton } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog';
+import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatDivider } from '@angular/material/divider';
+import { MatIcon } from '@angular/material/icon';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ESTRELLAS, mensajeError } from '../../utils/utilidades';
 import { FarmaciaPublica } from '../../model/farmacia';
 import { CalificacionesFarmacia, Ubicacion } from '../../model/calificacion';
-import { forkJoin } from 'rxjs';
-import { MatIcon } from '@angular/material/icon';
-import { MatAnchor, MatButton, MatIconButton } from '@angular/material/button';
-import { DatePipe } from '@angular/common';
-import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
+import { AuthService } from '../../services/auth.service';
+import { FarmaciaService } from '../../services/farmacia-service';
+import { ESTRELLAS, mensajeError } from '../../utils/utilidades';
 
+// Ubicación (GET /farmacias/{id}/ubicacion) + calificaciones (GET/POST /farmacias/{id}/calificaciones)
 @Component({
   imports: [
-    MatDialogTitle,
-    MatDialogContent,
-    MatIcon,
-    MatButton,
     DatePipe,
     ReactiveFormsModule,
+    MatAnchor,
+    MatButton,
     MatIconButton,
+    MatIcon,
+    MatDivider,
+    MatProgressBar,
     MatFormField,
     MatLabel,
+    MatPrefix,
     MatInput,
+    MatDialogTitle,
+    MatDialogContent,
     MatDialogActions,
     MatDialogClose,
-    MatAnchor
   ],
   selector: 'app-farmacia-detalle-dialog-component',
   styleUrl: './farmacia-detalle-dialog-component.css',
@@ -45,6 +52,7 @@ export class FarmaciaDetalleDialogComponent {
   ubicacion = signal<Ubicacion | null>(null);
   calificaciones = signal<CalificacionesFarmacia | null>(null);
   puntuacion = signal(5);
+  sobre = signal(0); // estrella sobre la que está el mouse (vista previa)
   enviando = signal(false);
   error = signal('');
 
@@ -67,10 +75,15 @@ export class FarmaciaDetalleDialogComponent {
 
   // Enlace a Google Maps con la dirección de la farmacia
   urlMapa(u: Ubicacion): string {
-    return (
-      'https://www.google.com/maps/search/?api=1&query=' +
-      encodeURIComponent(`${u.direccion}, ${u.distrito}`)
-    );
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${u.direccion}, ${u.distrito}`);
+  }
+
+  textoPuntuacion(n: number): string {
+    return ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'][n] ?? '';
+  }
+
+  inicial(nombre: string): string {
+    return (nombre.trim()[0] ?? '?').toUpperCase();
   }
 
   elegirPuntuacion(n: number) {
@@ -91,9 +104,7 @@ export class FarmaciaDetalleDialogComponent {
           this.enviando.set(false);
           this.form.reset();
           this.snack.open('Gracias por tu calificación', 'OK', { duration: 3000 });
-          this.farmaciaService
-            .calificaciones(this.data.id)
-            .subscribe((c) => this.calificaciones.set(c));
+          this.farmaciaService.calificaciones(this.data.id).subscribe((c) => this.calificaciones.set(c));
         },
         error: (e) => {
           this.enviando.set(false);

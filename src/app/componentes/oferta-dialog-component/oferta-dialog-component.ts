@@ -1,14 +1,15 @@
-import { Component, inject, signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { CambioOferta } from '../../model/oferta';
 import { AuthService } from '../../services/auth.service';
 import { OfertaService } from '../../services/oferta-service';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { mensajeError } from '../../utils/utilidades';
-import { CambioOferta } from '../../model/oferta';
-import { MatIcon } from '@angular/material/icon';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
 
 export interface OfertaDialogData {
   modo: 'crear' | 'editar';
@@ -18,19 +19,22 @@ export interface OfertaDialogData {
   precio?: number;
   stock?: number;
 }
+
+// Crear oferta (POST /ofertas) o editar precio y stock (PUT /ofertas/{id} o /ofertas/{id}/precio-stock)
 @Component({
   imports: [
-    MatIcon,
-    MatDialogTitle,
-    MatIconButton,
-    MatDialogClose,
     ReactiveFormsModule,
+    MatButton,
+    MatIconButton,
+    MatDialogTitle,
     MatDialogContent,
+    MatDialogActions,
+    MatDialogClose,
     MatFormField,
     MatLabel,
+    MatPrefix,
     MatInput,
-    MatDialogActions,
-    MatButton,
+    MatIcon,
   ],
   selector: 'app-oferta-dialog-component',
   styleUrl: './oferta-dialog-component.css',
@@ -87,9 +91,7 @@ export class OfertaDialogComponent {
 
     peticion.subscribe({
       next: () => {
-        this.snack.open(this.esNueva ? 'Oferta publicada' : 'Oferta actualizada', 'OK', {
-          duration: 3000,
-        });
+        this.snack.open(this.esNueva ? 'Oferta publicada' : 'Oferta actualizada', 'OK', { duration: 3000 });
         this.ref.close(true);
       },
       error: (e) => {

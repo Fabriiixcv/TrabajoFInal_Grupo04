@@ -1,27 +1,30 @@
 import { Component, inject, signal } from '@angular/core';
-import { Categoria } from '../../model/categoria';
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
-import { CategoriaService } from '../../services/categoria-service';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { mensajeError } from '../../utils/utilidades';
-import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
+import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Categoria } from '../../model/categoria';
+import { CategoriaService } from '../../services/categoria-service';
+import { mensajeError } from '../../utils/utilidades';
 
+// Nueva categoría (POST /categorias) o editar una existente (PUT /categorias/{id}): el mismo formulario (HU38, HU40)
 @Component({
   imports: [
-    MatIcon,
-    MatDialogTitle,
-    MatIconButton,
-    MatDialogClose,
-    MatDialogContent,
-    MatLabel,
-    MatFormField,
     ReactiveFormsModule,
-    MatDialogActions,
-    MatInput,
     MatButton,
+    MatIconButton,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions,
+    MatDialogClose,
+    MatFormField,
+    MatLabel,
+    MatPrefix,
+    MatInput,
+    MatIcon,
   ],
   selector: 'app-categoria-form-dialog-component',
   styleUrl: './categoria-form-dialog-component.css',
@@ -51,9 +54,7 @@ export class CategoriaFormDialogComponent {
 
     peticion.subscribe({
       next: () => {
-        this.snack.open(this.esEdicion ? 'Categoría actualizada' : 'Categoría registrada', 'OK', {
-          duration: 3000,
-        });
+        this.snack.open(this.esEdicion ? 'Categoría actualizada' : 'Categoría registrada', 'OK', { duration: 3000 });
         this.ref.close(true);
       },
       error: (e) => {

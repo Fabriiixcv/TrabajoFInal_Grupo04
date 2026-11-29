@@ -1,24 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog';
-import { MedicamentoService } from '../../services/medicamento-service';
-import { Medicamento, Recomendacion, ReportePrecios } from '../../model/medicamento';
-import { forkJoin } from 'rxjs';
-import { mensajeError } from '../../utils/utilidades';
-import { MatIcon } from '@angular/material/icon';
 import { CurrencyPipe } from '@angular/common';
-import { MatButton } from '@angular/material/button';
+import { forkJoin } from 'rxjs';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog';
+import { MatDivider } from '@angular/material/divider';
+import { MatIcon } from '@angular/material/icon';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { Medicamento, Recomendacion, ReportePrecios } from '../../model/medicamento';
+import { MedicamentoService } from '../../services/medicamento-service';
+import { claseStock, mensajeError, textoStock } from '../../utils/utilidades';
 
 // Detalle (GET /medicamentos/{id}) + reporte de precios + alternativas recomendadas
 @Component({
-  imports: [
-    MatDialogTitle,
-    MatDialogContent,
-    MatIcon,
-    CurrencyPipe,
-    MatDialogActions,
-    MatButton,
-    MatDialogClose,
-  ],
+  imports: [CurrencyPipe, MatButton, MatIconButton, MatIcon, MatDivider, MatProgressBar, MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose],
   selector: 'app-medicamento-detalle-dialog-component',
   styleUrl: './medicamento-detalle-dialog-component.css',
   templateUrl: './medicamento-detalle-dialog-component.html',
@@ -26,6 +20,9 @@ import { MatButton } from '@angular/material/button';
 export class MedicamentoDetalleDialogComponent {
   data = inject<{ id: number }>(MAT_DIALOG_DATA);
   medicamentoService: MedicamentoService = inject(MedicamentoService);
+
+  claseStock = claseStock;
+  textoStock = textoStock;
 
   medicamento = signal<Medicamento | null>(null);
   recomendaciones = signal<Recomendacion[]>([]);
@@ -53,12 +50,12 @@ export class MedicamentoDetalleDialogComponent {
   }
 
   // Datos que se muestran solo si tienen valor
-  datos(m: Medicamento): { etiqueta: string; valor?: string }[] {
+  datos(m: Medicamento): { icono: string; etiqueta: string; valor?: string }[] {
     return [
-      { etiqueta: 'Principio activo', valor: m.principioActivo },
-      { etiqueta: 'Laboratorio', valor: m.laboratorio },
-      { etiqueta: 'Descripción', valor: m.descripcion },
-      { etiqueta: 'Advertencias', valor: m.advertencias },
+      { icono: 'science', etiqueta: 'Principio activo', valor: m.principioActivo },
+      { icono: 'factory', etiqueta: 'Laboratorio', valor: m.laboratorio },
+      { icono: 'notes', etiqueta: 'Descripción', valor: m.descripcion },
+      { icono: 'warning', etiqueta: 'Advertencias', valor: m.advertencias },
     ].filter((d) => d.valor);
   }
 }

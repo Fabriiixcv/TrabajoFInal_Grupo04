@@ -1,34 +1,37 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
-import { Medicamento, MedicamentoForm } from '../../model/medicamento';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../../services/auth.service';
-import { MedicamentoService } from '../../services/medicamento-service';
-import { CategoriaService } from '../../services/categoria-service';
+import { forkJoin, of } from 'rxjs';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatOption, MatSelect } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Categoria } from '../../model/categoria';
-import { forkJoin, of } from 'rxjs';
+import { Medicamento, MedicamentoForm } from '../../model/medicamento';
+import { AuthService } from '../../services/auth.service';
+import { CategoriaService } from '../../services/categoria-service';
+import { MedicamentoService } from '../../services/medicamento-service';
 import { mensajeError } from '../../utils/utilidades';
-import { MatIcon } from '@angular/material/icon';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
-import { MatOption, MatSelect } from '@angular/material/select';
 
+// Registrar medicamento (POST /medicamentos) o editarlo (PUT /medicamentos/{id})
 @Component({
   imports: [
-    MatIcon,
-    MatDialogTitle,
+    ReactiveFormsModule,
+    MatButton,
     MatIconButton,
-    MatDialogClose,
+    MatDialogTitle,
     MatDialogContent,
+    MatDialogActions,
+    MatDialogClose,
     MatFormField,
     MatLabel,
-    ReactiveFormsModule,
+    MatPrefix,
     MatInput,
     MatSelect,
     MatOption,
-    MatDialogActions,
-    MatButton,
+    MatIcon,
   ],
   selector: 'app-medicamento-form-dialog-component',
   styleUrl: './medicamento-form-dialog-component.css',
@@ -110,11 +113,7 @@ export class MedicamentoFormDialogComponent implements OnInit {
 
     peticion.subscribe({
       next: (m) => {
-        this.snack.open(
-          this.esEdicion ? 'Medicamento actualizado' : 'Medicamento registrado',
-          'OK',
-          { duration: 3000 },
-        );
+        this.snack.open(this.esEdicion ? 'Medicamento actualizado' : 'Medicamento registrado', 'OK', { duration: 3000 });
         this.ref.close(m);
       },
       error: (e) => {
