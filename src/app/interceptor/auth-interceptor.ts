@@ -1,9 +1,9 @@
 import { HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
-import { AuthService } from '../services/auth.service';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { environment } from '../environments/enviroment';
 import { catchError, EMPTY, throwError } from 'rxjs';
+import { environment } from '../environments/environment';
+import { AuthService } from '../services/auth.service';
 
 /*
   Interceptor que añade "Authorization: Bearer <token>" a las peticiones hacia la API
@@ -13,7 +13,6 @@ import { catchError, EMPTY, throwError } from 'rxjs';
   Registrado en app.config.ts:
     provideHttpClient(withInterceptors([authInterceptor]))
 */
-
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
@@ -28,18 +27,20 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const esLogin = request.url.endsWith('/login');
   const token = auth.sesion()?.token;
 
-  const peticion =token && !esLogin
-    ? request.clone({ setHeaders: { 'Authorization': `Bearer ${token}` } }):
-      request;
+  const peticion = token && !esLogin
+    ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : request;
 
   return next(peticion).pipe(
     catchError((error) => {
-    if (error.status === HttpStatusCode.Unauthorized && !esLogin) {
-      auth.logout();
-      router.navigate(['/login']);
-      return EMPTY;
-    }
-    return throwError(() => error);
+      // 401: token vencido o inválido -> se cierra la sesión y se vuelve al login
+      if (error.status === HttpStatusCode.Unauthorized && !esLogin) {
+        auth.logout();
+        router.navigate(['/login']);
+        return EMPTY;
+      }
+      // 403 y demás errores: los muestra el componente que hizo la petición
+      return throwError(() => error);
     })
   );
 };

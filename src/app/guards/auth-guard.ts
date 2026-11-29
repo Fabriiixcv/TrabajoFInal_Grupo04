@@ -1,7 +1,7 @@
-import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import { AuthService } from '../services/auth.service';
+import { CanActivateFn, Router } from '@angular/router';
 import { Rol } from '../model/sesion';
+import { AuthService } from '../services/auth.service';
 
 /*
   Guard funcional. Se genera así: ng generate guard guards/auth-guard --functional --skip-tests
@@ -16,8 +16,7 @@ import { Rol } from '../model/sesion';
   Esto mejora la experiencia de usuario; la seguridad real la hace el backend
   validando el token en cada endpoint.
 */
-
-export const authGuard: CanActivateFn = (route, state) => {
+export const authGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const roles = route.data['roles'] as Rol[] | undefined;
@@ -27,6 +26,7 @@ export const authGuard: CanActivateFn = (route, state) => {
     alert('No accesible!');
     return router.createUrlTree(['/login']);
   }
+
   const sesion = auth.sesion()!;
   if (roles && !roles.includes(sesion.rol)) {
     return router.createUrlTree([auth.inicio(sesion.rol)]);
