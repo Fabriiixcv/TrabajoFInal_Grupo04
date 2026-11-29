@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -44,6 +44,16 @@ export class FarmaciaPerfilComponent implements OnInit {
   calificaciones = signal<CalificacionesFarmacia | null>(null);
   guardandoDatos = signal(false);
   guardandoPerfil = signal(false);
+
+  // Cuántas opiniones hay de 5 a 1 estrellas (para las barras de la tarjeta de calificaciones)
+  distribucion = computed(() => {
+    const lista = this.calificaciones()?.calificaciones ?? [];
+    const total = lista.length || 1;
+    return [5, 4, 3, 2, 1].map((n) => {
+      const cuenta = lista.filter((x) => Math.round(x.puntuacion) === n).length;
+      return { n, cuenta, porcentaje: Math.round((cuenta / total) * 100) };
+    });
+  });
 
   formDatos = this.fb.nonNullable.group({
     nombre: ['', Validators.required],

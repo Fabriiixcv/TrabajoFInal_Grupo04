@@ -2,20 +2,29 @@
   @if (farmacia(); as f) {
     @let c = calificaciones();
 
-    <mat-card class="cs-card tarjeta">
-      <div class="banner">
-        <span class="avatar"><mat-icon>storefront</mat-icon></span>
-        <div class="datos">
-          <h2>{{ f.nombre }}</h2>
-          <p><mat-icon>location_on</mat-icon> {{ f.direccion }}, {{ f.distrito }}</p>
+    <!-- Cabecera: la farmacia y sus cifras -->
+    <mat-card class="cs-card hero-pagina morado fondo-hero">
+      <div class="hero-grid">
+        <div>
+          <p class="kicker"><mat-icon>storefront</mat-icon> Mi farmacia</p>
+          <h1>{{ f.nombre }}</h1>
+          <p class="subtitulo">
+            <span class="dato-icono"><mat-icon>location_on</mat-icon> {{ f.direccion }}, {{ f.distrito }}</span>
+          </p>
+          <span class="etiqueta ok estado">{{ f.estado }}</span>
         </div>
-        <div class="derecha">
-          @if (c?.total) {
-            <p>{{ c?.promedio }} <mat-icon class="estrella relleno">star</mat-icon> ({{ c?.total }})</p>
-          } @else {
-            <p>Sin calificaciones</p>
-          }
-          <span class="estado">{{ f.estado }}</span>
+
+        <div class="stats">
+          <div class="stat amarillo">
+            <mat-icon class="relleno">star</mat-icon>
+            <b>{{ c?.total ? c?.promedio : '—' }}</b>
+            <span>calificación promedio</span>
+          </div>
+          <div class="stat morado">
+            <mat-icon>forum</mat-icon>
+            <b>{{ c?.total ?? 0 }}</b>
+            <span>{{ c?.total === 1 ? 'opinión' : 'opiniones' }}</span>
+          </div>
         </div>
       </div>
     </mat-card>
@@ -23,7 +32,13 @@
     <div class="columnas">
       <mat-card class="cs-card">
         <mat-card-content>
-          <h3><mat-icon class="azul">badge</mat-icon> Datos de la farmacia</h3>
+          <div class="cabecera encabezado-form">
+            <span class="icono"><mat-icon>badge</mat-icon></span>
+            <div class="titulos">
+              <h3>Datos de la farmacia</h3>
+              <p>Lo que identifica a tu negocio en la plataforma.</p>
+            </div>
+          </div>
           <form [formGroup]="formDatos" (ngSubmit)="guardarDatos()">
             <mat-form-field appearance="outline">
               <mat-label>Nombre</mat-label>
@@ -54,8 +69,13 @@
 
       <mat-card class="cs-card">
         <mat-card-content>
-          <h3><mat-icon class="verde">call</mat-icon> Perfil comercial</h3>
-          <p class="ayuda">Así te contactan y saben cuándo estás abierta.</p>
+          <div class="cabecera encabezado-form">
+            <span class="icono verde"><mat-icon>call</mat-icon></span>
+            <div class="titulos">
+              <h3>Perfil comercial</h3>
+              <p>Así te contactan y saben cuándo estás abierta.</p>
+            </div>
+          </div>
           <form [formGroup]="formPerfil" (ngSubmit)="guardarPerfil()">
             <mat-form-field appearance="outline">
               <mat-label>Teléfono (7 a 9 dígitos)</mat-label>
@@ -80,28 +100,46 @@
 
     <mat-card class="cs-card calificaciones">
       <mat-card-content>
-        <h3>
-          <mat-icon class="estrella relleno">star</mat-icon> Calificaciones recibidas
-          @if (c?.total) {
-            <span class="promedio">
-              @for (n of estrellas; track n) {
-                <mat-icon class="estrella pequena" [class.relleno]="n <= (c?.promedio ?? 0)">star</mat-icon>
-              }
-              <b>{{ c?.promedio }}</b> ({{ c?.total }})
-            </span>
-          }
-        </h3>
+        <div class="cabecera encabezado-form">
+          <span class="icono amarillo"><mat-icon class="relleno">star</mat-icon></span>
+          <div class="titulos">
+            <h3>Calificaciones recibidas</h3>
+            <p>Lo que opinan los clientes de tu farmacia.</p>
+          </div>
+        </div>
+
         @if (c?.total) {
+          <div class="resumen-notas">
+            <div class="nota-grande">
+              <b class="texto-degradado">{{ c?.promedio }}</b>
+              <span class="estrellas-fila" [attr.aria-label]="'Calificación ' + c?.promedio + ' de 5'">
+                @for (n of estrellas; track n) {
+                  <mat-icon class="estrella relleno" [class.apagada]="n > (c?.promedio ?? 0) + 0.5">star</mat-icon>
+                }
+              </span>
+              <small>{{ c?.total }} {{ c?.total === 1 ? 'opinión' : 'opiniones' }}</small>
+            </div>
+            <div class="barras">
+              @for (d of distribucion(); track d.n) {
+                <div class="barra-fila">
+                  <span class="barra-n">{{ d.n }} <mat-icon class="estrella relleno">star</mat-icon></span>
+                  <span class="barra"><span class="barra-relleno" [style.width.%]="d.porcentaje"></span></span>
+                  <span class="barra-cuenta">{{ d.cuenta }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
           <ul class="lista">
             @for (x of c!.calificaciones; track $index) {
               <li>
-                <span class="avatar-chico">{{ inicial(x.nombreCliente) }}</span>
+                <span class="avatar-inicial">{{ inicial(x.nombreCliente) }}</span>
                 <div class="opinion">
                   <p>
                     <b>{{ x.nombreCliente }}</b>
-                    <span class="estrellas-chicas">
+                    <span class="estrellas-fila chicas">
                       @for (n of estrellas; track n) {
-                        <mat-icon class="estrella pequena" [class.relleno]="n <= x.puntuacion">star</mat-icon>
+                        <mat-icon class="estrella relleno" [class.apagada]="n > x.puntuacion">star</mat-icon>
                       }
                     </span>
                     <span class="fecha">{{ x.fechaCreacion | date: 'dd MMM yyyy' }}</span>
