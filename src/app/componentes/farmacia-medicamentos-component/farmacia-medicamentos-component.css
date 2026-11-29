@@ -1,60 +1,78 @@
-.titulo-icono {
-  color: var(--cs-azul);
+.registrar {
+  margin-top: 14px;
+  height: 44px;
+  --mat-button-outlined-label-text-color: #2563eb;
+  --mat-button-outlined-outline-color: #bfdbfe;
 }
-.buscador {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 24px;
+.rejilla {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
-.campo {
-  flex: 1;
-  background: #fff;
-  border-radius: 12px;
-}
-.boton-buscar {
-  height: 56px;
-  padding: 0 32px;
-}
-.lista {
+.tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
-.fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-}
-.titulos {
+.tarjeta mat-card-content {
   flex: 1;
-  min-width: 10rem;
+  padding: 22px 20px 8px;
 }
-.titulos p {
-  margin: 2px 0 0;
-  font-size: 14px;
-  color: #6b7280;
-}
-.titulos .etiqueta {
-  margin-left: 4px;
-}
-.pildora {
-  --mat-button-filled-container-shape: 999px;
+.cabecera h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .editar-med {
-  color: #6b7280;
+  color: #9ca3af;
 }
 .editar-med:hover {
   color: #2563eb;
 }
-@media (max-width: 600px) {
-  .buscador {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .boton-buscar {
-    height: 48px;
+.pie-oferta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+}
+.pie-oferta small {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+}
+.pie-oferta.sin {
+  background: #f9fafb;
+}
+.sin-ofertas {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #9ca3af;
+}
+.sin-ofertas mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+.precio-grande {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.acciones {
+  padding: 4px 16px 16px;
+}
+.crear {
+  width: 100%;
+  height: 44px;
+}
+.vacio button {
+  margin-top: 8px;
+}
+@media (max-width: 400px) {
+  .rejilla {
+    grid-template-columns: 1fr;
   }
 }
