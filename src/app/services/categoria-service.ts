@@ -1,18 +1,19 @@
-import { inject, Injectable, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../environments/environment';
 import { Categoria, CategoriaForm } from '../model/categoria';
-import { environment } from '../environments/enviroment';
 
 @Injectable({ providedIn: 'root' })
 export class CategoriaService {
-  private http = inject(HttpClient);
-  private url = `${environment.apiUrl}/categorias`;
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/categorias`;
 
-  //GET /api/categorias
+  // GET /api/categorias
   listar(): Observable<Categoria[]> {
-    return this.http.get<Categoria[]>(`${environment.apiUrl}/categorias`);
+    return this.http.get<Categoria[]>(this.url);
   }
+
   // POST /api/categorias
   crear(datos: CategoriaForm): Observable<Categoria> {
     return this.http.post<Categoria>(this.url, datos);

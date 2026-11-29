@@ -1,33 +1,30 @@
-import { inject, Injectable, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../environments/enviroment';
-import { Cliente, ClientePublico } from '../model/cliente';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../environments/environment';
+import { Cliente, ClientePublico } from '../model/cliente';
 
 @Injectable({ providedIn: 'root' })
 export class ClienteService {
-  private http = inject(HttpClient);
-  private url = `${environment.apiUrl}/clientes`;
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/clientes`;
 
-  //Registro del cliente
+  // Registro público de cliente (POST /api/clientes)
   insert(cliente: Cliente): Observable<Cliente> {
     return this.http.post<Cliente>(this.url, cliente);
   }
 
-  //Buscar cliente especifico
+  // GET /api/clientes/{id}
   getById(id: number): Observable<ClientePublico> {
     return this.http.get<ClientePublico>(`${this.url}/${id}`);
   }
 
-  //Actualizar clientes
-  actualizarNombre(
-    id: number,
-    datos: { nombre: string; apellidos: string },
-  ): Observable<ClientePublico> {
+  // PUT /api/clientes/{id}/nombre
+  actualizarNombre(id: number, datos: { nombre: string; apellidos: string }): Observable<ClientePublico> {
     return this.http.put<ClientePublico>(`${this.url}/${id}/nombre`, datos);
   }
 
-  //Eliminar cliente por Id
+  // DELETE /api/clientes/{id}
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }

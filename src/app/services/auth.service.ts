@@ -1,12 +1,12 @@
-import { inject, Injectable, Service, signal } from '@angular/core';
-import { Rol, Sesion } from '../model/sesion';
 import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { environment } from '../environments/enviroment';
-
+import { environment } from '../environments/environment';
+import { Rol, Sesion } from '../model/sesion';
 
 const SESSION_KEY = 'comparasalud.sesion';
 
+// Cada rol tiene su propio login en el backend: /clientes/login, /farmacias/login, /administradores/login
 const RUTA_LOGIN: Record<Rol, string> = {
   CLIENTE: 'clientes',
   FARMACIA: 'farmacias',
@@ -33,9 +33,9 @@ function tokenVencido(token: string): boolean {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private http = inject(HttpClient);
-  private sesionState = signal<Sesion | null>(this.leerSesion());
-  sesion = this.sesionState.asReadonly();
+  private readonly http = inject(HttpClient);
+  private readonly sesionState = signal<Sesion | null>(this.leerSesion());
+  readonly sesion = this.sesionState.asReadonly();
 
   login(rol: Rol, correo: string, contrasena: string): Observable<Sesion> {
     return this.http
