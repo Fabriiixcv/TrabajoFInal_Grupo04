@@ -1,6 +1,13 @@
-.titulo-icono {
-  color: var(--cs-azul);
+.icono.chico {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
 }
-mat-card-content {
-  padding: 20px;
+.icono.chico mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+.vacio button {
+  margin-top: 8px;
 }
