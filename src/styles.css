@@ -726,3 +726,101 @@ mat-card.cs-card.hero-pagina {
     width: 100%;
   }
 }
+
+/* =====================================================================
+   Etapa 6: Farmacia y administrador con el mismo diseño del cliente
+   ===================================================================== */
+
+/* Variante morada de la cabecera (Mi farmacia, Clientes, Categorías) */
+mat-card.cs-card.hero-pagina.morado {
+  border-color: #f3e8ff;
+  box-shadow: 0 25px 50px -12px rgba(168, 85, 247, 0.18);
+}
+.hero-pagina.morado::after {
+  background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+  opacity: 0.14;
+}
+.hero-pagina.morado .kicker {
+  color: var(--cs-morado-oscuro);
+}
+/* Cabecera con una sola columna (sin cifras a la derecha) */
+.hero-pagina .hero-grid.una {
+  grid-template-columns: 1fr;
+}
+/* Buscador + botón principal en la misma fila, dentro de la cabecera */
+.fila-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 640px;
+}
+.fila-hero .campo-hero {
+  flex: 1 1 260px;
+  max-width: none;
+}
+.boton-hero {
+  height: 56px;
+  padding: 0 24px;
+}
+.stat.amarillo mat-icon {
+  color: #f59e0b;
+}
+
+/* Inicial de una persona o negocio en un círculo con el degradado de la marca */
+.avatar-inicial {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--cs-degradado);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.avatar-inicial.verde {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+.avatar-inicial.morado {
+  background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+}
+.nombre-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.nombre-fila small {
+  display: block;
+  color: #6b7280;
+}
+.dato-icono {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4b5563;
+}
+.dato-icono mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: #9ca3af;
+}
+
+/* Tarjeta que contiene una tabla de gestión */
+mat-card.cs-card.tabla-card {
+  overflow: hidden;
+}
+mat-card.cs-card.tabla-card .tabla-scroll {
+  padding: 4px 8px 8px;
+}
+.tabla.gestion th {
+  border-bottom-width: 2px;
+}
+.progreso-pagina {
+  margin-bottom: 16px;
+  border-radius: 4px;
+}
