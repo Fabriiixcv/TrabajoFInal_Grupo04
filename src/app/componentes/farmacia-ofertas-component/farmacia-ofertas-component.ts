@@ -1,31 +1,34 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
-import { OfertaService } from '../../services/oferta-service';
-import { FarmaciaService } from '../../services/farmacia-service';
-import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Oferta } from '../../model/oferta';
-import { CalificacionesFarmacia } from '../../model/calificacion';
-import { claseStock, mensajeError } from '../../utils/utilidades';
-import { OfertaDialogComponent } from '../oferta-dialog-component/oferta-dialog-component';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatIcon } from '@angular/material/icon';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatAnchor, MatButton, MatIconButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
+import { CalificacionesFarmacia } from '../../model/calificacion';
+import { Oferta } from '../../model/oferta';
+import { AuthService } from '../../services/auth.service';
+import { FarmaciaService } from '../../services/farmacia-service';
+import { OfertaService } from '../../services/oferta-service';
+import { claseStock, mensajeError } from '../../utils/utilidades';
+import { pedirConfirmacion } from '../confirm-dialog-component/confirm-dialog-component';
+import { OfertaDialogComponent } from '../oferta-dialog-component/oferta-dialog-component';
 
+// Mis ofertas: resumen, lista, editar precio/stock y eliminar (HU43, HU29, HU45, HU31)
 @Component({
   imports: [
+    CurrencyPipe,
+    DatePipe,
+    RouterLink,
+    MatAnchor,
+    MatButton,
+    MatIconButton,
     MatCard,
     MatCardContent,
     MatIcon,
-    MatButton,
-    RouterLink,
-    CurrencyPipe,
     MatTooltip,
-    MatIconButton,
-    DatePipe,
   ],
   selector: 'app-farmacia-ofertas-component',
   styleUrl: './farmacia-ofertas-component.css',
@@ -75,13 +78,7 @@ export class FarmaciaOfertasComponent implements OnInit {
     this.dialog
       .open(OfertaDialogComponent, {
         width: '440px',
-        data: {
-          modo: 'editar',
-          id: o.id,
-          nombre: o.nombreMedicamento,
-          precio: o.precio,
-          stock: o.stock,
-        },
+        data: { modo: 'editar', id: o.id, nombre: o.nombreMedicamento, precio: o.precio, stock: o.stock },
       })
       .afterClosed()
       .subscribe((ok) => ok && this.cargar());

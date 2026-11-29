@@ -1,30 +1,33 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatFormField, MatLabel, MatError, MatPrefix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { CalificacionesFarmacia } from '../../model/calificacion';
+import { FarmaciaPublica } from '../../model/farmacia';
 import { AuthService } from '../../services/auth.service';
 import { FarmaciaService } from '../../services/farmacia-service';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { ESTRELLAS, mensajeError } from '../../utils/utilidades';
-import { FarmaciaPublica } from '../../model/farmacia';
-import { CalificacionesFarmacia } from '../../model/calificacion';
-import { forkJoin } from 'rxjs';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatIcon } from '@angular/material/icon';
-import { MatError, MatFormField, MatInput, MatLabel } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { DatePipe } from '@angular/common';
 
+// Mi farmacia: datos, perfil comercial y calificaciones recibidas (HU15, HU16, HU27)
 @Component({
   imports: [
-    MatCard,
-    MatIcon,
-    MatCardContent,
+    DatePipe,
     ReactiveFormsModule,
+    MatButton,
+    MatCard,
+    MatCardContent,
     MatFormField,
     MatLabel,
-    MatInput,
-    MatButton,
     MatError,
-    DatePipe,
+    MatPrefix,
+    MatInput,
+    MatIcon,
   ],
   selector: 'app-farmacia-perfil-component',
   styleUrl: './farmacia-perfil-component.css',
@@ -77,10 +80,7 @@ export class FarmaciaPerfilComponent implements OnInit {
           direccion: farmacia.direccion,
           distrito: farmacia.distrito,
         });
-        this.formPerfil.setValue({
-          telefono: farmacia.telefono ?? '',
-          horario: farmacia.horario ?? '',
-        });
+        this.formPerfil.setValue({ telefono: farmacia.telefono ?? '', horario: farmacia.horario ?? '' });
       },
       error: (e) => this.avisar(mensajeError(e)),
     });

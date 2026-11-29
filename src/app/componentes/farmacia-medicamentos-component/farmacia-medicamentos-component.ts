@@ -1,30 +1,33 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MedicamentoService } from '../../services/medicamento-service';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltip } from '@angular/material/tooltip';
 import { MedicamentoBusqueda } from '../../model/medicamento';
+import { MedicamentoService } from '../../services/medicamento-service';
 import { mensajeError } from '../../utils/utilidades';
 import { MedicamentoFormDialogComponent } from '../medicamento-form-dialog-component/medicamento-form-dialog-component';
 import { OfertaDialogComponent } from '../oferta-dialog-component/oferta-dialog-component';
-import { MatIcon } from '@angular/material/icon';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatTooltip } from '@angular/material/tooltip';
 
+// Catálogo de medicamentos: buscar, registrar, editar y crear oferta (HU22, HU30, HU42)
 @Component({
   imports: [
-    MatIcon,
-    MatButton,
     ReactiveFormsModule,
-    MatFormField,
-    MatLabel,
-    MatInput,
+    MatButton,
+    MatIconButton,
     MatCard,
     MatCardContent,
-    MatIconButton,
+    MatFormField,
+    MatLabel,
+    MatPrefix,
+    MatInput,
+    MatIcon,
     MatTooltip,
   ],
   selector: 'app-farmacia-medicamentos-component',
