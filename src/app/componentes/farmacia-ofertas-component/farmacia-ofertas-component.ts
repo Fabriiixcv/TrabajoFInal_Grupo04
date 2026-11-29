@@ -1,10 +1,14 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatAnchor, MatButton, MatIconButton } from '@angular/material/button';
-import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatCard, MatCardActions, MatCardContent } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormField, MatLabel, MatPrefix, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatOption, MatSelect } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { CalificacionesFarmacia } from '../../model/calificacion';
@@ -12,22 +16,33 @@ import { Oferta } from '../../model/oferta';
 import { AuthService } from '../../services/auth.service';
 import { FarmaciaService } from '../../services/farmacia-service';
 import { OfertaService } from '../../services/oferta-service';
-import { claseStock, mensajeError } from '../../utils/utilidades';
+import { claseStock, haceCuanto, mensajeError, normalizar, partirResaltado } from '../../utils/utilidades';
 import { pedirConfirmacion } from '../confirm-dialog-component/confirm-dialog-component';
 import { OfertaDialogComponent } from '../oferta-dialog-component/oferta-dialog-component';
 
-// Mis ofertas: resumen, lista, editar precio/stock y eliminar (HU43, HU29, HU45, HU31)
+type FiltroStock = 'todos' | 'ok' | 'poco' | 'agotado';
+type Orden = 'recientes' | 'precio-asc' | 'precio-desc' | 'nombre';
+
+// Mis ofertas: resumen, filtros, lista, editar precio/stock y eliminar (HU43, HU29, HU45, HU31)
 @Component({
   imports: [
     CurrencyPipe,
-    DatePipe,
     RouterLink,
     MatAnchor,
     MatButton,
     MatIconButton,
     MatCard,
+    MatCardActions,
     MatCardContent,
+    MatFormField,
+    MatLabel,
+    MatPrefix,
+    MatSuffix,
+    MatInput,
+    MatSelect,
+    MatOption,
     MatIcon,
+    MatProgressBar,
     MatTooltip,
   ],
   selector: 'app-farmacia-ofertas-component',
@@ -41,13 +56,48 @@ export class FarmaciaOfertasComponent implements OnInit {
   dialog: MatDialog = inject(MatDialog);
   snack: MatSnackBar = inject(MatSnackBar);
 
-  ofertas = signal<Oferta[] | null>(null);
+  ofertas = signal<Oferta[] | null>(null); // null = todavía cargando
   calificaciones = signal<CalificacionesFarmacia | null>(null);
 
-  agotadas = computed(() => (this.ofertas() ?? []).filter((o) => o.stock <= 0).length);
-  activas = computed(() => (this.ofertas() ?? []).length - this.agotadas());
+  // Filtros (se aplican en el momento)
+  texto = signal('');
+  stock = signal<FiltroStock>('todos');
+  orden = signal<Orden>('recientes');
+
+  todas = computed(() => this.ofertas() ?? []);
+  agotadas = computed(() => this.todas().filter((o) => o.stock <= 0).length);
+  activas = computed(() => this.todas().length - this.agotadas());
+  nBuenStock = computed(() => this.todas().filter((o) => o.stock > 10).length);
+  nPocoStock = computed(() => this.todas().filter((o) => o.stock > 0 && o.stock <= 10).length);
+
+  hayFiltros = computed(() => !!this.texto().trim() || this.stock() !== 'todos');
+
+  visibles = computed(() => {
+    const q = normalizar(this.texto().trim());
+    const filtro = this.stock();
+    const lista = this.todas().filter(
+      (o) =>
+        (!q || normalizar(o.nombreMedicamento).includes(q)) &&
+        (filtro === 'todos' ||
+          (filtro === 'agotado' && o.stock <= 0) ||
+          (filtro === 'poco' && o.stock > 0 && o.stock <= 10) ||
+          (filtro === 'ok' && o.stock > 10)),
+    );
+    switch (this.orden()) {
+      case 'precio-asc':
+        return lista.sort((a, b) => a.precio - b.precio);
+      case 'precio-desc':
+        return lista.sort((a, b) => b.precio - a.precio);
+      case 'nombre':
+        return lista.sort((a, b) => a.nombreMedicamento.localeCompare(b.nombreMedicamento, 'es'));
+      default:
+        return lista.sort((a, b) => b.fechaActualizacion.localeCompare(a.fechaActualizacion));
+    }
+  });
 
   claseStock = claseStock;
+  hace = (o: Oferta) => haceCuanto(o.fechaActualizacion);
+  partes = (nombre: string) => partirResaltado(nombre, this.texto());
 
   saludo = (this.auth.sesion()?.nombre ?? '').split(' ')[0];
 
@@ -72,6 +122,15 @@ export class FarmaciaOfertasComponent implements OnInit {
       next: (c) => this.calificaciones.set(c),
       error: () => this.calificaciones.set({ total: 0, promedio: null, calificaciones: [] }),
     });
+  }
+
+  setStock(valor: FiltroStock) {
+    this.stock.set(this.stock() === valor ? 'todos' : valor);
+  }
+
+  limpiarFiltros() {
+    this.texto.set('');
+    this.stock.set('todos');
   }
 
   editar(o: Oferta) {

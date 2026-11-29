@@ -1,93 +1,35 @@
-.encabezado {
-  margin-bottom: 24px;
-  border-radius: 24px;
-  border-color: #dbeafe;
-}
-.encabezado mat-card-content {
-  padding: 28px;
-}
-.arriba {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.saludo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 4px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--cs-azul);
-}
-.arriba h1 {
-  margin: 4px 0;
-  font-size: clamp(1.6rem, 3vw, 2rem);
-  letter-spacing: -0.01em;
-}
-.arriba .subtitulo {
-  margin: 0;
-}
-.boton-nueva {
-  height: 48px;
-  padding: 0 24px;
-}
-.estadisticas {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-top: 24px;
-}
-.stat {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--cs-borde);
-  border-radius: 16px;
-  background: #fff;
-}
-.stat .icono {
-  width: 40px;
-  height: 40px;
-}
-.stat b {
-  display: block;
-  font-size: 22px;
-  line-height: 1;
-}
-.stat small {
-  display: block;
-  margin-top: 4px;
-  color: #6b7280;
-}
-.icono.gris {
-  background: #f3f4f6;
-  color: #9ca3af;
-}
-.icono.amarillo {
-  background: #fffbeb;
-  color: #fbbf24;
-}
 .rejilla {
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.tarjeta {
+  display: flex;
+  flex-direction: column;
 }
 .tarjeta.agotada {
-  opacity: 0.8;
+  background: #fcfcfd;
+}
+.tarjeta.agotada .pie-oferta {
+  background: #f3f4f6;
+}
+.tarjeta.agotada .precio-grande {
+  opacity: 0.55;
 }
 .tarjeta mat-card-content {
-  padding: 16px;
-}
-.cabecera {
-  align-items: center;
+  flex: 1;
+  padding: 22px 20px 8px;
 }
 .cabecera h3 {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.tarjeta:has(.cinta) .titulos {
+  padding-top: 24px;
+}
+.icono.gris {
+  background: #f3f4f6;
+  color: #9ca3af;
+  box-shadow: none;
 }
 .fecha {
   display: flex;
@@ -101,27 +43,59 @@
   height: 14px;
   font-size: 14px;
 }
-.precio.grande {
-  flex-shrink: 0;
-  font-size: 20px;
+.cinta {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 6px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
 }
-.pie {
+.cinta.poca {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 6px 12px -4px rgba(245, 158, 11, 0.5);
+}
+.cinta.agotada-cinta {
+  background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+  box-shadow: 0 6px 12px -4px rgba(220, 38, 38, 0.45);
+}
+.cinta mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+.pie-oferta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid #f3f4f6;
+  gap: 12px;
+  margin: 18px 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+}
+.precio-grande {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
 }
 .acciones {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
+  padding: 4px 12px 14px;
 }
 .editar {
-  --mat-button-text-label-text-color: #2563eb;
-  --mat-button-text-state-layer-color: #2563eb;
+  flex: 1;
+  height: 44px;
+  --mat-button-outlined-label-text-color: #2563eb;
+  --mat-button-outlined-outline-color: #dbeafe;
 }
 .borrar {
   color: #9ca3af;
@@ -129,11 +103,11 @@
 .borrar:hover {
   color: #dc2626;
 }
-.vacio a {
+.vacio a,
+.vacio button {
   margin-top: 8px;
 }
-@media (max-width: 700px) {
-  .estadisticas,
+@media (max-width: 400px) {
   .rejilla {
     grid-template-columns: 1fr;
   }
