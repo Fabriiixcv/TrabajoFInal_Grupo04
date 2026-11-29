@@ -1,41 +1,48 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
-import { ClienteService } from '../../services/cliente-service';
+import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
+import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
+import { MatError, MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ClientePublico } from '../../model/cliente';
+import { AuthService } from '../../services/auth.service';
+import { ClienteService } from '../../services/cliente-service';
 import { mensajeError } from '../../utils/utilidades';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatIcon } from '@angular/material/icon';
-import { MatFormField, MatInput, MatLabel } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
+import { ConfirmDialogComponent } from '../confirm-dialog-component/confirm-dialog-component';
 
+// Mi cuenta: ver y editar nombre, eliminar cuenta (HU04, HU44, HU05)
 @Component({
   imports: [
-    MatCard,
-    MatIcon,
-    MatCardContent,
     ReactiveFormsModule,
-    MatFormField,
-    MatLabel,
     MatButton,
+    MatCard,
+    MatCardContent,
     MatExpansionPanel,
     MatExpansionPanelHeader,
     MatExpansionPanelTitle,
+    MatFormField,
+    MatLabel,
+    MatError,
+    MatPrefix,
     MatInput,
+    MatIcon,
   ],
   selector: 'app-cliente-cuenta-component',
   styleUrl: './cliente-cuenta-component.css',
   templateUrl: './cliente-cuenta-component.html',
 })
-export class ClienteCuentaComponent {
+export class ClienteCuentaComponent implements OnInit {
   fb: FormBuilder = inject(FormBuilder);
   auth: AuthService = inject(AuthService);
   router: Router = inject(Router);
   clienteService: ClienteService = inject(ClienteService);
   snack: MatSnackBar = inject(MatSnackBar);
+  dialog: MatDialog = inject(MatDialog);
 
   cliente = signal<ClientePublico | null>(null);
   guardando = signal(false);
@@ -82,16 +89,31 @@ export class ClienteCuentaComponent {
     });
   }
 
-  // DELETE /api/clientes/{id} y cierra la sesión
+  // Pide confirmación con un diálogo de Angular Material; luego DELETE /api/clientes/{id} y cierra la sesión
   eliminarCuenta() {
-    if (!confirm('¿Seguro que deseas eliminar tu cuenta?')) return;
-    this.clienteService.delete(this.idCliente).subscribe({
-      next: () => {
-        this.auth.logout();
-        this.router.navigate(['/login']);
-      },
-      error: (e) => this.avisar(mensajeError(e)),
-    });
+    this.dialog
+      .open(ConfirmDialogComponent, {
+        width: '440px',
+        maxWidth: '95vw',
+        data: {
+          titulo: 'Eliminar mi cuenta',
+          mensaje: 'Se borrarán tu cuenta, tus favoritos y tus calificaciones. Esta acción no se puede deshacer.',
+          confirmar: 'Eliminar cuenta',
+          icono: 'delete',
+          peligro: true,
+        },
+      })
+      .afterClosed()
+      .subscribe((confirmado) => {
+        if (!confirmado) return;
+        this.clienteService.delete(this.idCliente).subscribe({
+          next: () => {
+            this.auth.logout();
+            this.router.navigate(['/login']);
+          },
+          error: (e) => this.avisar(mensajeError(e)),
+        });
+      });
   }
 
   inicial(nombre: string): string {

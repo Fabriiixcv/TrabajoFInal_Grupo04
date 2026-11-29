@@ -3,7 +3,6 @@
 }
 .tarjeta {
   overflow: hidden;
-  border-radius: 16px;
 }
 .banner {
   display: flex;
@@ -56,7 +55,11 @@ h3 {
 }
 .avanzadas {
   margin-top: 24px;
+  border: 1px solid #f1f5f9;
   border-radius: 16px;
+  box-shadow: none;
+  --mat-expansion-container-background-color: #fff;
+  --mat-expansion-container-shape: 16px;
 }
 .avanzadas mat-icon {
   margin-right: 8px;

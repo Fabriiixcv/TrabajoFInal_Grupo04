@@ -1,6 +1,6 @@
-<div class="pagina estrecha">
+<div class="pagina estrecha aparece">
   @if (cliente(); as c) {
-    <mat-card class="tarjeta">
+    <mat-card class="cs-card tarjeta">
       <div class="banner">
         <span class="avatar">{{ inicial(c.nombre) }}</span>
         <div class="datos">
@@ -10,19 +10,28 @@
       </div>
 
       <mat-card-content>
+        <!-- Formulario de "Mis datos" (Angular Material) -->
         <form [formGroup]="form" (ngSubmit)="guardar()">
           <h3>Mis datos</h3>
           <div class="campos">
             <mat-form-field appearance="outline">
               <mat-label>Nombre</mat-label>
-              <input matInput formControlName="nombre" />
+              <mat-icon matPrefix>person</mat-icon>
+              <input matInput formControlName="nombre" autocomplete="given-name" />
+              @if (form.controls.nombre.hasError('required')) {
+                <mat-error>Escribe tu nombre</mat-error>
+              }
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Apellidos</mat-label>
-              <input matInput formControlName="apellidos" />
+              <mat-icon matPrefix>badge</mat-icon>
+              <input matInput formControlName="apellidos" autocomplete="family-name" />
+              @if (form.controls.apellidos.hasError('required')) {
+                <mat-error>Escribe tus apellidos</mat-error>
+              }
             </mat-form-field>
           </div>
-          <button mat-flat-button type="submit" [disabled]="guardando()">
+          <button mat-flat-button type="submit" class="degradado" [disabled]="guardando()">
             <mat-icon>save</mat-icon> Guardar cambios
           </button>
         </form>
