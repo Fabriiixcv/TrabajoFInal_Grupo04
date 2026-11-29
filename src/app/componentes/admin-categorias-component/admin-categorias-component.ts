@@ -1,20 +1,34 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent } from '@angular/material/card';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatCard } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormField, MatLabel, MatPrefix, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TotalAdmin } from '../../model/admin';
 import { Categoria } from '../../model/categoria';
 import { AdminService } from '../../services/admin-service';
 import { CategoriaService } from '../../services/categoria-service';
-import { mensajeError } from '../../utils/utilidades';
+import { mensajeError, normalizar, partirResaltado } from '../../utils/utilidades';
 import { pedirConfirmacion } from '../confirm-dialog-component/confirm-dialog-component';
 import { CategoriaFormDialogComponent } from '../categoria-form-dialog-component/categoria-form-dialog-component';
 
 // Categorías: listar, crear, editar y eliminar (HU38–HU41)
 @Component({
-  imports: [MatButton, MatCard, MatCardContent, MatIcon],
+  imports: [
+    MatButton,
+    MatIconButton,
+    MatCard,
+    MatFormField,
+    MatLabel,
+    MatPrefix,
+    MatSuffix,
+    MatInput,
+    MatIcon,
+    MatProgressBar,
+  ],
   selector: 'app-admin-categorias-component',
   styleUrl: './admin-categorias-component.css',
   templateUrl: './admin-categorias-component.html',
@@ -26,6 +40,19 @@ export class AdminCategoriasComponent implements OnInit {
   snack: MatSnackBar = inject(MatSnackBar);
 
   datos = signal<TotalAdmin<Categoria> | null>(null);
+  texto = signal('');
+
+  conDescripcion = computed(() => (this.datos()?.detalle ?? []).filter((c) => !!c.descripcion?.trim()).length);
+
+  filtradas = computed(() => {
+    const q = normalizar(this.texto().trim());
+    const lista = (this.datos()?.detalle ?? []).filter(
+      (c) => !q || normalizar(`${c.nombre} ${c.descripcion ?? ''}`).includes(q),
+    );
+    return lista.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  });
+
+  partes = (t: string) => partirResaltado(t, this.texto());
 
   ngOnInit() {
     this.cargar();
