@@ -1,6 +1,3 @@
-.titulo-icono {
-  color: var(--cs-azul);
-}
-mat-card-content {
-  padding: 20px;
+.vacio button {
+  margin-top: 8px;
 }

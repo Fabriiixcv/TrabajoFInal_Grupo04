@@ -1,18 +1,32 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent } from '@angular/material/card';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatCard } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormField, MatLabel, MatPrefix, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TotalAdmin } from '../../model/admin';
 import { ClientePublico } from '../../model/cliente';
 import { AdminService } from '../../services/admin-service';
-import { mensajeError } from '../../utils/utilidades';
+import { mensajeError, normalizar, partirResaltado } from '../../utils/utilidades';
 import { pedirConfirmacion } from '../confirm-dialog-component/confirm-dialog-component';
 
 // Clientes registrados y eliminación de cuentas (HU56)
 @Component({
-  imports: [MatButton, MatCard, MatCardContent, MatIcon],
+  imports: [
+    MatButton,
+    MatIconButton,
+    MatCard,
+    MatFormField,
+    MatLabel,
+    MatPrefix,
+    MatSuffix,
+    MatInput,
+    MatIcon,
+    MatProgressBar,
+  ],
   selector: 'app-admin-clientes-component',
   styleUrl: './admin-clientes-component.css',
   templateUrl: './admin-clientes-component.html',
@@ -23,6 +37,17 @@ export class AdminClientesComponent implements OnInit {
   snack: MatSnackBar = inject(MatSnackBar);
 
   datos = signal<TotalAdmin<ClientePublico> | null>(null);
+  texto = signal('');
+
+  filtrados = computed(() => {
+    const q = normalizar(this.texto().trim());
+    const lista = (this.datos()?.detalle ?? []).filter(
+      (c) => !q || normalizar(`${c.nombre} ${c.apellidos} ${c.correo}`).includes(q),
+    );
+    return lista.sort((a, b) => `${a.nombre} ${a.apellidos}`.localeCompare(`${b.nombre} ${b.apellidos}`, 'es'));
+  });
+
+  partes = (t: string) => partirResaltado(t, this.texto());
 
   ngOnInit() {
     this.cargar();
@@ -37,6 +62,10 @@ export class AdminClientesComponent implements OnInit {
         this.avisar(mensajeError(e));
       },
     });
+  }
+
+  inicial(c: ClientePublico): string {
+    return (c.nombre.trim()[0] ?? '?').toUpperCase();
   }
 
   // Pide confirmación y luego DELETE /api/administradores/clientes/{id}
