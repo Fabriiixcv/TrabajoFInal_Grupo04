@@ -1,26 +1,28 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatCard, MatCardContent, MatCardTitle } from '@angular/material/card';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
 import { AuthService } from '../../services/auth.service';
 import { ClienteService } from '../../services/cliente-service';
 import { FarmaciaService } from '../../services/farmacia-service';
 import { Rol } from '../../model/sesion';
-import { MatCard, MatCardContent, MatCardTitle } from '@angular/material/card';
-import { MatFormField, MatInput, MatLabel, MatSuffix } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
 
+// Un solo componente para /login y /registro (la ruta indica el modo en data.modo)
 @Component({
   imports: [
+    ReactiveFormsModule,
+    RouterLink,
     MatCard,
     MatCardTitle,
     MatCardContent,
-    ReactiveFormsModule,
     MatFormField,
     MatLabel,
+    MatSuffix,
     MatInput,
     MatButton,
-    RouterLink,
-    MatSuffix
   ],
   selector: 'app-auth-component',
   styleUrl: './auth-component.css',
@@ -174,9 +176,7 @@ export class AuthComponent {
     }
     const cuerpo = e?.error;
     this.errores.set(
-      cuerpo?.errores?.length
-        ? cuerpo.errores
-        : [cuerpo?.mensaje || e?.message || 'Ocurrió un error'],
+      cuerpo?.errores?.length ? cuerpo.errores : [cuerpo?.mensaje || e?.message || 'Ocurrió un error'],
     );
   }
 }
