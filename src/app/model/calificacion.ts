@@ -1,3 +1,4 @@
+// GET /farmacias/{id}/ubicacion
 export interface Ubicacion {
   id: number;
   nombre: string;
@@ -25,4 +26,3 @@ export interface NuevaCalificacion {
   comentario?: string;
   idCliente?: number;
 }
-

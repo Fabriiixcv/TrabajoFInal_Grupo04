@@ -1,7 +1,6 @@
-
-// GET /medicamentos/buscar?nombre=  (cada medicamento con las farmacias que lo tienen, de más barata a más cara)
 import { Oferta } from './oferta';
 
+// GET /medicamentos/buscar?nombre=  (cada medicamento con las farmacias que lo tienen, de más barata a más cara)
 export interface MedicamentoBusqueda {
   id: number;
   nombre: string;
@@ -9,6 +8,7 @@ export interface MedicamentoBusqueda {
   farmacias: Oferta[];
 }
 
+// GET /medicamentos/{id}
 export interface Medicamento {
   id: number;
   nombre: string;
@@ -64,4 +64,3 @@ export interface MedicamentoForm {
   idCategoria?: number;
   idFarmacia?: number;
 }
-

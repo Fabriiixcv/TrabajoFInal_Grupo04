@@ -5,7 +5,6 @@ export interface MedicamentoFavorito {
   precioDesde: number | null;
 }
 
-
 export interface FarmaciaFavorita {
   id: number;
   nombre: string;
